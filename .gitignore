@@ -10,6 +10,7 @@ backend/build/
 backend/.env*
 backend/*.log
 backend/trader
+backend/trader.exe
 
 # Frontend
 frontend/node_modules/
