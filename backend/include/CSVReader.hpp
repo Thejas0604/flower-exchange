@@ -25,10 +25,16 @@ struct RawOrder {
 class CSVReader {
 private:
     std::string filename_;
+    bool hasHeader_;
+
+    static std::string trim(const std::string& str);
+
+    static std::vector<std::string> parseLine(const std::string& line);
 
 public:
-    CSVReader(const std::string& filename);
+    CSVReader(const std::string& filename, bool hasHeader = true);
     std::vector<RawOrder> readOrders();
+    bool isValid() const;
 };
 
 
