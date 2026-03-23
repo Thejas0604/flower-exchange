@@ -43,6 +43,8 @@ public:
     void generateTransactionTime();
 
     std::string toCSVLine() const;
+    static std::string getCSVHeader();
+
 
 };
 
