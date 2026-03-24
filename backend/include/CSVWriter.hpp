@@ -10,6 +10,7 @@ class CSVWriter {
 private:
     std::string filename_;
     std::ofstream file_;
+    bool headerWritten_;
 
 public:
     CSVWriter(const std::string& filename);

@@ -15,6 +15,7 @@ private:
     double price_;
     std::string reason_;
     std::string transactionTime_;
+    std::string originalSideStr_;
 
 public:
     ExecutionReport();
@@ -25,7 +26,8 @@ public:
                     ExecutionStatus status,
                     int quantity,
                     double price,
-                    const std::string& reason = "");
+                    const std::string& reason = "",
+                    const std::string& originalSideStr = "");
 
     const std::string& getOrderId() const { return orderId_; }
     const std::string& getClientOrderId() const { return clientOrderId_; }

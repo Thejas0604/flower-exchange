@@ -32,6 +32,8 @@ public:
 
     void removeOrder(const Order& order);
     void updateOrderQuantity(const std::string& orderId, int newQuantity);
+    void cleanupBuySide();
+    void cleanupSellSide();
     bool isBuySideEmpty() const { return buySide_.empty(); }
     bool isSellSideEmpty() const { return sellSide_.empty(); }
 

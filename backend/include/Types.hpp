@@ -2,6 +2,7 @@
 #define TYPES_HPP
 
 #include <string>
+#include <stdexcept>
 #include <unordered_set>
 
 enum class Side {
@@ -11,7 +12,7 @@ enum class Side {
 
 enum class ExecutionStatus {
     NEW,
-    REJECTED,
+    REJECT,
     FILL,
     PFILL
 };
@@ -30,15 +31,18 @@ public:
     }
 };
 
-Side intToSide(int sideInt) {
+inline Side intToSide(int sideInt) {
     switch (sideInt) {
         case 1: return Side::BUY;
         case 2: return Side::SELL;
         default: throw std::invalid_argument("Invalid side integer");
     }
 }
+inline Side stringToSide(const std::string& str) {
+    return (str == "1") ? Side::BUY : Side::SELL;
+}
 
-int sideToInt(Side side) {
+inline int sideToInt(Side side) {
     switch (side) {
         case Side::BUY: return 1;
         case Side::SELL: return 2;
@@ -46,19 +50,19 @@ int sideToInt(Side side) {
     }
 }
 
-std::string statusToString(ExecutionStatus status) {
+inline std::string statusToString(ExecutionStatus status) {
     switch (status) {
         case ExecutionStatus::NEW: return "New";
-        case ExecutionStatus::REJECTED: return "Rejected";
+        case ExecutionStatus::REJECT: return "Reject";
         case ExecutionStatus::FILL: return "Fill";
         case ExecutionStatus::PFILL: return "Pfill";
         default: throw std::invalid_argument("Invalid execution status");
     }
 }
 
-ExecutionStatus stringToStatus(const std::string& statusStr) {
+inline ExecutionStatus stringToStatus(const std::string& statusStr) {
     if (statusStr == "New") return ExecutionStatus::NEW;
-    if (statusStr == "Rejected") return ExecutionStatus::REJECTED;
+    if (statusStr == "Reject") return ExecutionStatus::REJECT;
     if (statusStr == "Fill") return ExecutionStatus::FILL;
     if (statusStr == "Pfill") return ExecutionStatus::PFILL;
     throw std::invalid_argument("Invalid execution status string");
