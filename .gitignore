@@ -10,7 +10,8 @@ backend/.env*
 backend/*.log
 backend/trader
 backend/trader.exe
-backend/data/
+backend/data/input/
+backend/data/output/
 
 # Frontend
 frontend/node_modules/
