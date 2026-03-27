@@ -1,29 +1,25 @@
-# Compiler
 CXX = g++
 
-# Compiler flags
-CXXFLAGS = -std=c++17 -Wall -I .
+CXXFLAGS = -std=c++17 -Wall -I./include
 
-# Output binary
 TARGET = trader
 
-# Source files
-SRC = trader.cpp
+SRC = trader.cpp src/*.cpp
 
-# Default rule
+INPUT ?= data/sample/orders_1.csv
+OUTPUT ?= data/output/execution_rep.csv
+ARGS ?= $(INPUT) $(OUTPUT)
+
 all: $(TARGET)
 
-# Build rule
 $(TARGET): $(SRC)
 	$(CXX) $(CXXFLAGS) -o $(TARGET) $(SRC)
 
-# Run the program
 run: $(TARGET)
-	./$(TARGET)
+	./$(TARGET) $(ARGS)
 
 test: $(TARGET)
 	echo '{"name": "Alice", "age": 25}' | ./$(TARGET)	
 
-# Clean build files
 clean:
 	rm -f $(TARGET)

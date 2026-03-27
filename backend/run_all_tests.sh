@@ -1,11 +1,7 @@
-echo "=========================================="
-echo "  Flower Exchange - Batch Test Runner"
-echo "=========================================="
-echo ""
 
-INPUT_DIR="backend/data/input"
-OUTPUT_DIR="backend/data/output"
-EXECUTABLE="backend/trader.exe"
+INPUT_DIR="data/input"
+OUTPUT_DIR="data/output"
+EXECUTABLE="trader"
 
 if [ ! -f "$EXECUTABLE" ]; then
     echo "Error: Executable not found: $EXECUTABLE"
@@ -46,10 +42,10 @@ for input_file in "$INPUT_DIR"/*.csv; do
     echo "----------------------------------------"
 
     if "./$EXECUTABLE" "$input_file" "$output_file"; then
-        echo "✓ Success"
+        echo "Success"
         ((processed++))
     else
-        echo "✗ Failed"
+        echo "Failed"
         ((failed++))
     fi
 
@@ -64,6 +60,4 @@ echo "Successful:      $processed"
 echo "Failed:          $failed"
 echo ""
 echo "Output files are in: $OUTPUT_DIR"
-echo "=========================================="
-
 exit 0

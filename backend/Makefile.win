@@ -1,0 +1,24 @@
+CXX = g++
+CXXFLAGS = -std=c++17 -Wall -I./include
+
+TARGET = trader.exe
+SRC = trader.cpp $(wildcard src/*.cpp)
+
+INPUT ?= data/sample/orders_1.csv
+OUTPUT ?= data/output/execution_rep.csv
+ARGS ?= $(INPUT) $(OUTPUT)
+
+.PHONY: all run test clean
+
+all: $(TARGET)
+
+$(TARGET): $(SRC)
+	$(CXX) $(CXXFLAGS) -o $(TARGET) $(SRC)
+
+run: $(TARGET)
+	.\$(TARGET) $(ARGS)
+
+test: run
+
+clean:
+	-del /Q $(TARGET) 2>nul
