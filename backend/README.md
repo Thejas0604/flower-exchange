@@ -35,66 +35,6 @@ backend/
 └── README.md               # This file
 ```
 
-### Key Components
-
-#### `trader.cpp`
-The main application file that:
-- Parses command-line arguments
-- Reads orders from CSV input files
-- Processes orders through the exchange application
-- Writes execution reports to output files
-- Displays performance metrics
-
-#### `include/` Directory
-Contains all header files with class definitions and function declarations:
-- **ExchangeApplication.hpp**: Core exchange logic, order books management, and matching engine
-- **Order.hpp**: Order data structure with client order ID, instrument, side, quantity, and price
-- **OrderBook.hpp**: Maintains buy and sell order books for each instrument
-- **ExecutionReport.hpp**: Structure for execution reports with order status and transaction details
-- **Validator.hpp**: Validates orders for proper format and business rules
-- **Types.hpp**: Defines enums (Side, ExecutionStatus) and instrument list
-- **CSVReader.hpp**, **CSVWriter.hpp**: I/O operations for CSV files
-
-#### `src/` Directory
-Contains implementation files corresponding to each header file. These files contain the actual business logic for:
-- Order validation and processing
-- Order matching algorithms (price-time priority)
-- Order book management (buy/sell sides)
-- Execution report generation
-- File I/O operations
-
-#### `data/` Directory
-- **input/**: Place CSV files with orders here. Test files are provided with various scenarios
-- **output/**: Execution reports are automatically generated here after processing
-
-## Supported Instruments
-
-The exchange supports trading of the following flower instruments:
-- **Rose**
-- **Lavender**
-- **Lotus**
-- **Tulip**
-- **Orchid**
-
-Orders for any other instruments will be rejected.
-
-## Order Matching Logic
-
-The exchange uses a **price-time priority** matching algorithm:
-
-1. **Price Priority**:
-   - Buy orders with higher prices match first
-   - Sell orders with lower prices match first
-
-2. **Time Priority**:
-   - Orders at the same price level match in FIFO (First In, First Out) order
-
-3. **Matching Rules**:
-   - Buy orders match with sell orders when buy price ≥ sell price
-   - Execution price is always the resting order's price
-   - Orders can be fully filled (FILL) or partially filled (PFILL)
-   - Unmatched portions remain in the order book as NEW orders
-
 ## Building the Application
 
 ### Prerequisites
