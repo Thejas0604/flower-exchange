@@ -1,4 +1,3 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 # Root dependencies
 node_modules/
 package-lock.json
@@ -11,6 +10,8 @@ backend/.env*
 backend/*.log
 backend/trader
 backend/trader.exe
+backend/data/input/
+backend/data/output/
 
 # Frontend
 frontend/node_modules/
