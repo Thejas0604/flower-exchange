@@ -4,7 +4,8 @@ import { useState } from "react";
 
 export default function Home() {
     const [file, setFile] = useState<File | null>(null);
-    const [tableData, setTableData] = useState<string[][]>([]);
+    const [inputTableData, setInputTableData] = useState<string[][]>([]);
+    const [outputTableData, setOutputTableData] = useState<string[][]>([]);
     const [loading, setLoading] = useState(false);
 
     const parseCSV = (csvText: string) => {
@@ -12,11 +13,24 @@ export default function Home() {
         return rows.map((row) => row.split(","));
     };
 
+    // Read input CSV locally when file selected
+    const handleFileChange = (selectedFile: File) => {
+        setFile(selectedFile);
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const text = e.target?.result as string;
+            const parsed = parseCSV(text);
+            setInputTableData(parsed);
+        };
+        reader.readAsText(selectedFile);
+    };
+
     const runBackend = async () => {
         if (!file) return alert("Please select a CSV file");
 
         setLoading(true);
-        setTableData([]);
+        setOutputTableData([]);
 
         const formData = new FormData();
         formData.append("orders", file);
@@ -29,7 +43,7 @@ export default function Home() {
 
             const text = await res.text();
             const parsed = parseCSV(text);
-            setTableData(parsed);
+            setOutputTableData(parsed);
         } catch {
             alert("Error running backend");
         }
@@ -37,67 +51,80 @@ export default function Home() {
         setLoading(false);
     };
 
+    const renderTable = (data: string[][]) => (
+        <div style={styles.tableContainer}>
+            <table style={styles.table}>
+                <thead>
+                    <tr>
+                        {data[0].map((header, i) => (
+                            <th key={i} style={styles.th}>
+                                {header}
+                            </th>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {data.slice(1).map((row, i) => (
+                        <tr
+                            key={i}
+                            style={{
+                                background:
+                                    i % 2 === 0 ? "#ffffff" : "#f8fafc",
+                            }}
+                        >
+                            {row.map((cell, j) => (
+                                <td key={j} style={styles.td}>
+                                    {cell}
+                                </td>
+                            ))}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+
     return (
         <div style={styles.page}>
             <div style={styles.container}>
                 <h1 style={styles.title}>Flower Exchange</h1>
                 <p style={styles.subtitle}>Order Matching Engine</p>
 
+                {/* Upload */}
                 <div style={styles.uploadWrapper}>
                     <input
                         type="file"
                         accept=".csv"
                         onChange={(e) => {
                             if (e.target.files && e.target.files[0]) {
-                                setFile(e.target.files[0]);
+                                handleFileChange(e.target.files[0]);
                             }
                         }}
                         style={styles.fileInput}
                     />
-
                     <div style={styles.uploadBox}>
                         {file ? file.name : "Click or Drag CSV file here"}
                     </div>
                 </div>
 
+                {/* Input CSV Table */}
+                {inputTableData.length > 0 && (
+                    <>
+                        <h3 style={styles.sectionTitle}>Input Orders</h3>
+                        {renderTable(inputTableData)}
+                    </>
+                )}
+
                 <button onClick={runBackend} style={styles.button}>
                     {loading ? "Running..." : "Run Orders"}
                 </button>
 
-                {/* Table */}
-                {tableData.length > 0 && (
-                    <div style={styles.tableContainer}>
-                        <table style={styles.table}>
-                            <thead>
-                                <tr>
-                                    {tableData[0].map((header, i) => (
-                                        <th key={i} style={styles.th}>
-                                            {header}
-                                        </th>
-                                    ))}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {tableData.slice(1).map((row, i) => (
-                                    <tr
-                                        key={i}
-                                        style={{
-                                            background:
-                                                i % 2 === 0
-                                                    ? "#ffffff"
-                                                    : "#f8fafc",
-                                        }}
-                                    >
-                                        {row.map((cell, j) => (
-                                            <td key={j} style={styles.td}>
-                                                {cell}
-                                            </td>
-                                        ))}
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                {/* Output CSV Table */}
+                {outputTableData.length > 0 && (
+                    <>
+                        <h3 style={styles.sectionTitle}>Execution Report</h3>
+                        {renderTable(outputTableData)}
+                    </>
                 )}
             </div>
         </div>
@@ -114,7 +141,7 @@ const styles: any = {
         fontFamily: "Inter, Arial, sans-serif",
     },
     container: {
-        width: 800,
+        width: 900,
         background: "#ffffff",
         padding: 40,
         borderRadius: 8,
@@ -131,6 +158,11 @@ const styles: any = {
         color: "#64748b",
         marginBottom: 30,
     },
+    sectionTitle: {
+        marginTop: 20,
+        marginBottom: 10,
+        color: "#0f172a",
+    },
     button: {
         width: "100%",
         padding: "10px",
@@ -140,14 +172,15 @@ const styles: any = {
         color: "white",
         fontSize: 14,
         cursor: "pointer",
-        marginBottom: 25,
+        marginTop: 20,
+        marginBottom: 20,
     },
 
-    /* TABLE */
     tableContainer: {
         overflowX: "auto",
         border: "1px solid #e2e8f0",
         borderRadius: 8,
+        marginBottom: 20,
     },
     table: {
         width: "100%",
@@ -172,7 +205,6 @@ const styles: any = {
         position: "relative",
         marginBottom: 20,
     },
-
     fileInput: {
         position: "absolute",
         width: "100%",
@@ -181,7 +213,6 @@ const styles: any = {
         cursor: "pointer",
         zIndex: 2,
     },
-
     uploadBox: {
         border: "2px dashed #e2e8f0",
         borderRadius: 8,
