@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Getting Started
+# Flower Exchange - Frontend
 
-First, run the development server:
+A simple web interface for uploading order CSV files to the Flower Exchange backend, running the C++ matching engine, and viewing the resulting execution report.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Features
+- Upload a CSV file containing orders (see backend for format)
+- Sends the file to the backend via HTTP POST
+- Displays the resulting execution report CSV in the browser
+- Modern, minimal UI built with Next.js and React
+
+## Folder Structure
+
+```
+frontend/
+├── app/                # Main Next.js app directory
+│   ├── layout.tsx      # App layout
+│   ├── page.tsx        # Main page (CSV upload UI)
+│   └── globals.css     # Global styles
+├── public/             # Static assets
+├── package.json        # Project dependencies and scripts
+├── tsconfig.json       # TypeScript configuration
+└── ...                 # Other config files
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Prerequisites
+- Node.js (v18 or later recommended)
+- npm or yarn
+- The backend server must be running (see backend/README.md)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Setup & Run
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Install dependencies:
+	```bash
+	cd frontend
+	npm install
+	# or
+	yarn install
+	```
 
-## Learn More
+2. Start the development server:
+	```bash
+	npm run dev
+	# or
+	yarn dev
+	```
 
-To learn more about Next.js, take a look at the following resources:
+3. Open your browser and go to [http://localhost:3000](http://localhost:3000)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. Upload a CSV file (see backend/README.md for format), click Run, and view the output CSV.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How it Works
+- The frontend provides a file input for uploading a CSV file.
+- On clicking Run, the file is sent as form-data to the backend endpoint (`/run`).
+- The backend processes the file using the C++ matching engine and returns the execution report as CSV.
+- The frontend displays the output CSV in a styled code block.
 
-## Deploy on Vercel
+## CSV Format
+Refer to the [backend/README.md](../backend/README.md) for details on the required CSV input format and the structure of the output execution report.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Troubleshooting
+- Ensure the backend is running and accessible at `http://localhost:5000`.
+- CORS errors? The backend must have CORS enabled (it is, by default).
+- File not uploading? Make sure you select a `.csv` file and the backend is reachable.
