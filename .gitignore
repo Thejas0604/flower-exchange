@@ -12,6 +12,7 @@ backend/trader
 backend/trader.exe
 backend/data/input/
 backend/data/output/
+backend/uploads/
 
 # Frontend
 frontend/node_modules/

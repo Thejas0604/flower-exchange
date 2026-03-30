@@ -3,104 +3,192 @@
 import { useState } from "react";
 
 export default function Home() {
-  const [input, setInput] = useState('{\n  "name": "Thejas"\n}');
-  const [output, setOutput] = useState("");
-  const [loading, setLoading] = useState(false);
+    const [file, setFile] = useState<File | null>(null);
+    const [tableData, setTableData] = useState<string[][]>([]);
+    const [loading, setLoading] = useState(false);
 
-  const runBackend = async () => {
-    setLoading(true);
-    setOutput("");
+    const parseCSV = (csvText: string) => {
+        const rows = csvText.trim().split("\n");
+        return rows.map((row) => row.split(","));
+    };
 
-    try {
-      const res = await fetch("http://localhost:5000/run", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: input,
-      });
+    const runBackend = async () => {
+        if (!file) return alert("Please select a CSV file");
 
-      const data = await res.json();
-      setOutput(JSON.stringify(data, null, 2));
-      } catch (err) {
-        if (err instanceof Error) {
-          setOutput("Error: " + err.message);
-          console.error(err.message);
-        } else {
-          setOutput("Unknown error: " + String(err));
-          console.error('Unknown error', err);
+        setLoading(true);
+        setTableData([]);
+
+        const formData = new FormData();
+        formData.append("orders", file);
+
+        try {
+            const res = await fetch("http://localhost:5000/run", {
+                method: "POST",
+                body: formData,
+            });
+
+            const text = await res.text();
+            const parsed = parseCSV(text);
+            setTableData(parsed);
+        } catch {
+            alert("Error running backend");
         }
-      }
 
-    setLoading(false);
-  };
+        setLoading(false);
+    };
 
-  return (
-    <div style={{ minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center", background: "#f5f7fa" }}>
-      <div style={{ background: "#fff", borderRadius: 16, boxShadow: "0 4px 24px rgba(0,0,0,0.12)", padding: 32, maxWidth: 600, width: "100%" }}>
-        <h1 style={{ textAlign: "center", color: "#2d3748", marginBottom: 24 }}>C++ JSON Runner 🚀</h1>
+    return (
+        <div style={styles.page}>
+            <div style={styles.container}>
+                <h1 style={styles.title}>Flower Exchange</h1>
+                <p style={styles.subtitle}>Order Matching Engine</p>
 
-        <label htmlFor="input-json" style={{ fontWeight: 600, color: "#4a5568", fontSize: 18 }}>Input JSON</label>
-        <textarea
-          id="input-json"
-          rows={8}
-          style={{
-            width: "100%",
-            marginTop: 8,
-            marginBottom: 24,
-            borderRadius: 8,
-            border: "1px solid #cbd5e1",
-            padding: 12,
-            fontSize: 16,
-            fontFamily: "monospace",
-            background: "#f9fafb",
-            color: "#2d3748",
-            outline: "none",
-            boxShadow: "0 1px 2px rgba(0,0,0,0.03)"
-          }}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-        />
+                <div style={styles.uploadWrapper}>
+                    <input
+                        type="file"
+                        accept=".csv"
+                        onChange={(e) => {
+                            if (e.target.files && e.target.files[0]) {
+                                setFile(e.target.files[0]);
+                            }
+                        }}
+                        style={styles.fileInput}
+                    />
 
-        <button
-          onClick={runBackend}
-          disabled={loading}
-          style={{
-            width: "100%",
-            padding: "12px 0",
-            borderRadius: 8,
-            border: "none",
-            background: loading ? "#a0aec0" : "#3182ce",
-            color: "#fff",
-            fontWeight: 700,
-            fontSize: 18,
-            cursor: loading ? "not-allowed" : "pointer",
-            marginBottom: 24,
-            transition: "background 0.2s"
-          }}
-        >
-          {loading ? "Running..." : "Run"}
-        </button>
+                    <div style={styles.uploadBox}>
+                        {file ? file.name : "Click or Drag CSV file here"}
+                    </div>
+                </div>
 
-        <label htmlFor="output-json" style={{ fontWeight: 600, color: "#4a5568", fontSize: 18 }}>Output</label>
-        <pre
-          id="output-json"
-          style={{
-            background: "#1a202c",
-            color: "#f6e05e",
-            borderRadius: 8,
-            padding: 16,
-            fontSize: 15,
-            fontFamily: "monospace",
-            minHeight: 120,
-            marginTop: 8,
-            whiteSpace: "pre-wrap",
-            wordBreak: "break-word"
-          }}
-        >
-          {output}
-        </pre>
-      </div>
-    </div>
-  );
+                <button onClick={runBackend} style={styles.button}>
+                    {loading ? "Running..." : "Run Orders"}
+                </button>
+
+                {/* Table */}
+                {tableData.length > 0 && (
+                    <div style={styles.tableContainer}>
+                        <table style={styles.table}>
+                            <thead>
+                                <tr>
+                                    {tableData[0].map((header, i) => (
+                                        <th key={i} style={styles.th}>
+                                            {header}
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {tableData.slice(1).map((row, i) => (
+                                    <tr
+                                        key={i}
+                                        style={{
+                                            background:
+                                                i % 2 === 0
+                                                    ? "#ffffff"
+                                                    : "#f8fafc",
+                                        }}
+                                    >
+                                        {row.map((cell, j) => (
+                                            <td key={j} style={styles.td}>
+                                                {cell}
+                                            </td>
+                                        ))}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
 }
+
+const styles: any = {
+    page: {
+        minHeight: "100vh",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        background: "#f8fafc",
+        fontFamily: "Inter, Arial, sans-serif",
+    },
+    container: {
+        width: 800,
+        background: "#ffffff",
+        padding: 40,
+        borderRadius: 8,
+        border: "1px solid #e2e8f0",
+    },
+    title: {
+        fontSize: 28,
+        fontWeight: 600,
+        marginBottom: 4,
+        color: "#0f172a",
+    },
+    subtitle: {
+        fontSize: 14,
+        color: "#64748b",
+        marginBottom: 30,
+    },
+    button: {
+        width: "100%",
+        padding: "10px",
+        borderRadius: 6,
+        border: "1px solid #0f172a",
+        background: "#0f172a",
+        color: "white",
+        fontSize: 14,
+        cursor: "pointer",
+        marginBottom: 25,
+    },
+
+    /* TABLE */
+    tableContainer: {
+        overflowX: "auto",
+        border: "1px solid #e2e8f0",
+        borderRadius: 8,
+    },
+    table: {
+        width: "100%",
+        borderCollapse: "collapse",
+    },
+    th: {
+        textAlign: "left",
+        padding: "12px",
+        background: "#f1f5f9",
+        color: "#334155",
+        fontWeight: 600,
+        fontSize: 13,
+        borderBottom: "1px solid #e2e8f0",
+    },
+    td: {
+        padding: "12px",
+        fontSize: 13,
+        color: "#0f172a",
+        borderBottom: "1px solid #f1f5f9",
+    },
+    uploadWrapper: {
+        position: "relative",
+        marginBottom: 20,
+    },
+
+    fileInput: {
+        position: "absolute",
+        width: "100%",
+        height: "100%",
+        opacity: 0,
+        cursor: "pointer",
+        zIndex: 2,
+    },
+
+    uploadBox: {
+        border: "2px dashed #e2e8f0",
+        borderRadius: 8,
+        padding: 30,
+        textAlign: "center",
+        color: "#64748b",
+        background: "#f8fafc",
+        fontSize: 14,
+    },
+};
