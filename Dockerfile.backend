@@ -1,0 +1,26 @@
+# Backend Dockerfile
+FROM ubuntu:22.04
+
+# Install build tools, Node.js, and dependencies
+RUN apt-get update && \
+    apt-get install -y build-essential g++ make curl python3 && \
+    curl -fsSL https://deb.nodesource.com/setup_18.x | bash - && \
+    apt-get install -y nodejs && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy backend code
+COPY backend/ ./
+
+# Build C++ engine
+RUN make
+
+# Install Node.js dependencies
+RUN npm install
+
+# Expose backend port
+EXPOSE 5000
+
+# Run backend server
+CMD ["node", "index.js"]

@@ -51,6 +51,23 @@ See [frontend/README.md](frontend/README.md) for setup and usage.
 
 ---
 
+## Docker Compose Quick Start
+
+You can run the entire stack (backend and frontend) with Docker Compose:
+
+1. Build and start all services:
+   ```bash
+   docker-compose up --build
+   ```
+2. Open your browser at [http://localhost:3000](http://localhost:3000) to use the frontend UI.
+
+- The backend will be available at http://localhost:5000
+- The frontend will hot-reload on code changes (mounted as a volume)
+
+See the root `docker-compose.yml`, `Dockerfile.backend`, and `Dockerfile.frontend` for details.
+
+---
+
 ## CSV File Format
 
 - **Input:**
