@@ -11,6 +11,7 @@ backend/*.log
 backend/trader
 backend/trader.exe
 backend/data/input/
+backend/data/input-temp/
 backend/data/output/
 backend/uploads/
 
